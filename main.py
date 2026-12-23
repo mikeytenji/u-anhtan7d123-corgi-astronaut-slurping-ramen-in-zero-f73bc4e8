@@ -1,10 +1,11 @@
 #!/usr/bin/env python3
 """Corgi Astronaut Slurping Ramen in Zero Gravity.
 
-One original square picture: a cheerful corgi in a tiny astronaut
-spacesuit floats weightless beside a round porthole window over Earth,
-slurping instant ramen with chopsticks while a noodle spiral, a halved
-egg, a spoon and a notebook drift around him.
+One original square picture: a cross-eyed corgi in a tiny astronaut
+spacesuit floats weightless, tongue out, slurping instant ramen while
+the escaped noodles orbit his helmet like the rings of Saturn. A round
+porthole behind him frames the whole Earth, so the dog, the noodle
+ring and the planet are all easy to find at a glance.
 
 The program ships the artwork as entry.png beside itself (JPEG bytes,
 which the gate accepts), validates the JPEG structure and the
@@ -54,11 +55,16 @@ def main():
         data = fh.read()
     if len(data) >= MAX_BYTES:
         fail("entry.png is %d bytes, at or over the 1 MiB limit" % len(data))
+    if len(data) < 10000:
+        fail("entry.png is only %d bytes, too small to be the artwork"
+             % len(data))
     if data[-2:] != b"\xff\xd9":
         fail("entry.png does not end with the JPEG end marker")
     dims = jpeg_dimensions(data)
     if dims != EXPECTED:
         fail("entry.png is %dx%d, expected 1024x1024" % dims)
+    if bytes((0xFF, 0xDA)) not in data:
+        fail("entry.png has no JPEG scan data")
     out_dir = os.environ.get("MAKEFUN_OUTPUT_DIR") or "/output"
     if not os.path.isabs(out_dir):
         out_dir = os.path.join(bot_dir, out_dir)
@@ -69,7 +75,7 @@ def main():
         if fh.read() != data:
             fail("copied entry.png does not match the source bytes")
     digest = hashlib.sha256(data).hexdigest()[:16]
-    print("entry.png %dx%d %d bytes sha256:%s copied to %s (zero-g slurp achieved)"
+    print("entry.png %dx%d %d bytes sha256:%s copied to %s (noodle ring in orbit)"
           % (dims[0], dims[1], len(data), digest, target))
 
 
